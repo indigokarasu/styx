@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Lint scripts
+        run: ruff check scripts/
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The connector test runs against the interface it promises to follow.
+      - name: Get Chronicle's shared connector test
+        run: git clone --depth 1 https://github.com/indigokarasu/chronicle-agent-context-and-memory "$RUNNER_TEMP/chronicle"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+        env:
+          CHRONICLE_REPO: ${{ runner.temp }}/chronicle
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check Python files
+        run: |
+          python -m py_compile scripts/*.py
+          echo "All Python files compile OK"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Validate SKILL.md YAML
+        run: |
+          python3 -c "
+          import yaml, pathlib
+          p = pathlib.Path('SKILL.md')
+          text = p.read_text()
+          parts = text.split('---')
+          fm = parts[1] if text.startswith('---') else parts[0]
+          data = yaml.safe_load(fm)
+          assert 'name' in data, 'Missing name'
+          assert 'description' in data, 'Missing description'
+          print(f'SKILL.md valid: {data[\"name\"]} v{data.get(\"metadata\",{}).get(\"version\",\"?\")}')
+          "
