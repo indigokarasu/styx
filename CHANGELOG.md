@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.0] - 2026-12-28
+
+### Added
+- `styx_connector.py` answers "how much did I spend at the garden shop in 2031?" with a number. Every merchant has a line for each year and for the last twelve months with a payment. A new record type, `spending`, has one record for each month and each year, over all and in each category.
+- A new record type, `receipt`, has one record for each receipt with its products, even when no payment is linked to it. Lines that hold several products are taken apart, and a receipt that was mailed twice is listed once.
+- A payment names the account that paid it, without the digits a bank puts into the name, and gives its day in words. When it is a refund, a card bill, a loan payment or a transfer, and so not spending, it says that too.
+- `health` says how far back the payments go, how many have no merchant, and whether a name in `skip_accounts` matched nothing.
+
+### Changed
+- Payments to a merchant count as spent, less refunds. Card bills, transfers between your own accounts, loan payments, and money sent by transfer, cash or check without a merchant are left out, and each total names them with their sums. Two currencies are never added up. `references/query-api.md` has the rules.
+- A pending payment counts once it is posted. A pending row that stayed behind after its payment was posted no longer counts twice.
+- Totals from before all accounts have payments say that they may be incomplete.
+- A payment without a currency takes the one of its account.
+- The connector refuses an option it does not know, so a misspelt `skip_accounts` no longer lets the account in. The options and the ids of payments and merchants are the same as before.
+- A merchant is no longer in one group with its payments, so a search can show both.
+
 ## [1.7.1] - 2026-12-27
 
 ### Added

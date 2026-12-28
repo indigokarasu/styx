@@ -5,7 +5,7 @@
 Transaction data store with merchant enrichment. It turns garbled bank names into real merchants and answers what you spent, and where.
 
 **Skill name:** `ocas-styx`
-**Version:** 1.7.1
+**Version:** 1.8.0
 **Layer:** data-science
 **Author:** Indigo Karasu
 
@@ -38,13 +38,15 @@ The bank sync talks to Plaid. Enrichment sends merchant names to Google Places, 
 
 ## 🔌 Use it from any agent
 
-Styx needs its own setup to fetch and enrich transactions, but anything can read them. This prints matching transactions and merchants as JSON and changes nothing:
+Styx needs its own setup to fetch and enrich transactions, but anything can read them. This prints matching payments, merchants, totals and receipts as JSON and changes nothing:
 
 ```bash
 python3 scripts/styx_connector.py search '{"query": "pottery"}' --options '{"transactions": "/path/to/transactions.db"}'
 ```
 
 It uses the enriched names from `styx.db` in the same folder; name another place with `"merchants"`. To keep an account out of it, add `"skip_accounts": ["Name of the account"]`. It never reads the bank sign-ins, account numbers or balances.
+
+You can ask for a sum: `"how much did I spend on pottery in 2031"`, `"groceries in March 2031"`, or `"what did I buy at the garden shop in March"` when Styx has the receipt. A total is what you paid to merchants, less refunds. It leaves out card bills, transfers between your own accounts and loan payments, and says how much that was. Here are [the rules](references/query-api.md#totals-from-the-connector).
 
 The other methods are `get`, `changes`, `health` and `describe`. They are the connector interface of [Chronicle](https://github.com/indigokarasu/chronicle-agent-context-and-memory/blob/main/docs/connectors.md), so Chronicle can search your spending together with everything else it knows, from Hermes, Claude or any other agent. Styx works without Chronicle.
 

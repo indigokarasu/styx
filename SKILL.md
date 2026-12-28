@@ -19,7 +19,7 @@ includes:
 - tests/**
 metadata:
   author: Indigo Karasu (indigokarasu)
-  version: "1.7.1"
+  version: "1.8.0"
   hermes:
     category: data-science
     tags:
@@ -286,7 +286,7 @@ None of them write to Styx.
 | `scripts/seed.py` | Running the seeding/linkage step |
 | `scripts/styx_universal_enrich.py` | Running enrichment for all categories |
 | `scripts/query.py` | Querying the Styx database |
-| `scripts/styx_connector.py` | Reading transactions and merchants from another agent or from Chronicle: read-only, JSON out, standard library only |
+| `scripts/styx_connector.py` | Reading payments, merchants, totals by month, year and category, and receipts from another agent or from Chronicle: read-only, JSON out, standard library only |
 | `tests/test_styx_common.py` | Before changing a helper |
 | `tests/validate_skill.py` | After editing SKILL.md or references |
 
